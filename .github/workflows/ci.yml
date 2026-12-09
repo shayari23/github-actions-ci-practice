@@ -1,0 +1,49 @@
+
+name: CI Pipeline
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    
+    env:
+      ENVIRONMENT_NAME: DEV
+
+    steps:
+      
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      
+      - name: Display Environment Variable
+        run: echo "Environment is $ENVIRONMENT_NAME"
+
+      
+      - name: Use Repository Secret
+        env:
+          CI_ACCESS_TOKEN: ${{ secrets.CI_ACCESS_TOKEN }}
+        run: |
+          if [ -n "$CI_ACCESS_TOKEN" ]; then
+            echo "Secret is available."
+          else
+            echo "Secret is missing."
+            exit 1
+          fi
+
+      
+      - name: Create Build Artifact
+        run: |
+          mkdir -p artifact
+          echo "CI workflow completed successfully." > artifact/ci-summary.txt
+
+      
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-build-artifact
+          path: artifact/
